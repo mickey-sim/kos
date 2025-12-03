@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KOS 슬랙봇 캐릭터 - 고우석 & 고은 & 코코</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #FF6B35;
+            --primary-light: #FFB347;
+            --bg: #0f0f1a;
+            --card: #1a1a2e;
+            --text: #ffffff;
+            --text-muted: #a0a0a0;
+            --woosuk: #FF6B35;
+            --ko-eun: #E85A24;
+            --koko: #FFB347;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        header h1 {
+            font-size: 2.8rem;
+            margin-bottom: 1rem;
+        }
+
+        header h1 span {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+        }
+
+        /* Tab Navigation */
+        .tab-nav {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 3rem;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            background: var(--card);
+            border: 2px solid transparent;
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            color: var(--text-muted);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .tab-btn img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .tab-btn:hover {
+            background: rgba(255, 107, 53, 0.1);
+        }
+
+        .tab-btn.active {
+            border-color: var(--woosuk);
+            color: var(--text);
+            background: rgba(255, 107, 53, 0.15);
+        }
+
+        .tab-btn.ko-eun-btn.active {
+            border-color: var(--ko-eun);
+            background: rgba(232, 90, 36, 0.15);
+        }
+
+        .tab-btn.koko-btn.active {
+            border-color: var(--koko);
+            background: rgba(255, 179, 71, 0.15);
+        }
+
+        /* Tab Content */
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Character Card */
+        .character-card {
+            background: var(--card);
+            border-radius: 24px;
+            padding: 3rem;
+            margin-bottom: 3rem;
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 3rem;
+            align-items: center;
+        }
+
+        .character-avatar {
+            text-align: center;
+        }
+
+        .character-avatar img {
+            width: 260px;
+            height: 260px;
+            border-radius: 50%;
+            border: 4px solid var(--woosuk);
+            box-shadow: 0 0 40px rgba(255, 107, 53, 0.3);
+            object-fit: cover;
+            background: #f0f0f0;
+        }
+
+        .ko-eun-theme .character-avatar img {
+            border-color: var(--ko-eun);
+            box-shadow: 0 0 40px rgba(232, 90, 36, 0.3);
+        }
+
+        .koko-theme .character-avatar img {
+            border-color: var(--koko);
+            box-shadow: 0 0 40px rgba(255, 179, 71, 0.3);
+        }
+
+        .character-info h2 {
+            font-size: 2.3rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .character-info .subtitle {
+            font-size: 1rem;
+            color: var(--text-muted);
+            margin-bottom: 0.8rem;
+        }
+
+        .character-info .title {
+            color: var(--woosuk);
+            font-size: 1.1rem;
+            margin-bottom: 1.2rem;
+        }
+
+        .ko-eun-theme .character-info .title {
+            color: var(--ko-eun);
+        }
+
+        .koko-theme .character-info .title {
+            color: var(--koko);
+        }
+
+        .character-info .bio {
+            color: var(--text-muted);
+            line-height: 1.8;
+            margin-bottom: 1.5rem;
+            font-size: 1rem;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.8rem;
+        }
+
+        .stat {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 0.8rem;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat .label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-bottom: 0.2rem;
+        }
+
+        .stat .value {
+            font-size: 1rem;
+            font-weight: 700;
+        }
+
+        /* Section Title */
+        .section-title {
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        /* Avatar Downloads */
+        .avatars-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .avatar-card {
+            background: var(--card);
+            border-radius: 20px;
+            padding: 1.5rem;
+            text-align: center;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .avatar-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(255, 107, 53, 0.2);
+        }
+
+        .avatar-card img {
+            width: 160px;
+            height: 160px;
+            border-radius: 50%;
+            margin-bottom: 1rem;
+            object-fit: cover;
+            background: #f0f0f0;
+        }
+
+        .avatar-card h4 {
+            margin-bottom: 0.3rem;
+            font-size: 1rem;
+        }
+
+        .avatar-card p {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            margin-bottom: 1rem;
+        }
+
+        .download-btn {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            border: none;
+            padding: 0.7rem 1.3rem;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .download-btn:hover {
+            transform: scale(1.05);
+        }
+
+        /* Persona Grid */
+        .persona-section {
+            background: var(--card);
+            border-radius: 24px;
+            padding: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .persona-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+
+        .persona-item {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 1.2rem;
+            border-radius: 14px;
+            border-left: 4px solid var(--woosuk);
+        }
+
+        .ko-eun-theme .persona-item {
+            border-left-color: var(--ko-eun);
+        }
+
+        .koko-theme .persona-item {
+            border-left-color: var(--koko);
+        }
+
+        .persona-item h5 {
+            color: var(--woosuk);
+            margin-bottom: 0.6rem;
+            font-size: 0.95rem;
+        }
+
+        .ko-eun-theme .persona-item h5 {
+            color: var(--ko-eun);
+        }
+
+        .koko-theme .persona-item h5 {
+            color: var(--koko);
+        }
+
+        .persona-item p {
+            color: var(--text-muted);
+            line-height: 1.5;
+            font-size: 0.9rem;
+        }
+
+        /* Messages */
+        .messages-section {
+            background: var(--card);
+            border-radius: 24px;
+            padding: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .message-sample {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.2rem;
+            padding: 1.2rem;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 14px;
+        }
+
+        .message-avatar {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            flex-shrink: 0;
+            object-fit: cover;
+        }
+
+        .message-content {
+            flex: 1;
+        }
+
+        .message-header {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            margin-bottom: 0.4rem;
+        }
+
+        .message-name {
+            font-weight: 700;
+            font-size: 0.95rem;
+        }
+
+        .message-badge {
+            background: var(--woosuk);
+            color: white;
+            font-size: 0.65rem;
+            padding: 0.15rem 0.4rem;
+            border-radius: 4px;
+        }
+
+        .message-time {
+            color: var(--text-muted);
+            font-size: 0.75rem;
+        }
+
+        .message-text {
+            color: var(--text-muted);
+            line-height: 1.6;
+            font-size: 0.9rem;
+        }
+
+        .message-text code {
+            background: rgba(255, 107, 53, 0.2);
+            padding: 0.1rem 0.35rem;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 0.85rem;
+        }
+
+        /* Comparison Table */
+        .comparison-section {
+            background: var(--card);
+            border-radius: 24px;
+            padding: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        .comparison-table th,
+        .comparison-table td {
+            padding: 1rem 0.8rem;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .comparison-table th {
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .comparison-table th:nth-child(2) { color: var(--woosuk); }
+        .comparison-table th:nth-child(3) { color: var(--ko-eun); }
+        .comparison-table th:nth-child(4) { color: var(--koko); }
+
+        .comparison-table td {
+            color: var(--text);
+        }
+
+        .comparison-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* Setup Guide */
+        .setup-section {
+            background: var(--card);
+            border-radius: 24px;
+            padding: 2rem;
+        }
+
+        .setup-steps {
+            display: flex;
+            flex-direction: column;
+            gap: 1.2rem;
+        }
+
+        .setup-step {
+            display: flex;
+            gap: 1.2rem;
+            align-items: flex-start;
+        }
+
+        .step-num {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            flex-shrink: 0;
+            font-size: 0.9rem;
+        }
+
+        .step-content h5 {
+            margin-bottom: 0.4rem;
+            font-size: 1rem;
+        }
+
+        .step-content p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .step-content code {
+            background: rgba(255, 107, 53, 0.2);
+            padding: 0.15rem 0.4rem;
+            border-radius: 4px;
+            font-family: monospace;
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .character-card {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .persona-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .avatars-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .tab-nav {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .comparison-table {
+                font-size: 0.8rem;
+            }
+
+            .comparison-table th,
+            .comparison-table td {
+                padding: 0.7rem 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>KOS <span>슬랙봇</span> 캐릭터</h1>
+            <p>고우석 · 고은 · 코코 - 세 가지 스타일 중 선택하세요!</p>
+        </header>
+
+        <!-- Tab Navigation -->
+        <div class="tab-nav">
+            <button class="tab-btn active" onclick="showTab('woosuk')">
+                <img src="ko-woosuk-profile.png" alt="고우석">
+                <span>고우석</span>
+            </button>
+            <button class="tab-btn ko-eun-btn" onclick="showTab('ko-eun')">
+                <img src="ko-eun-profile.png" alt="고은">
+                <span>고은</span>
+            </button>
+            <button class="tab-btn koko-btn" onclick="showTab('koko')">
+                <img src="koko-profile.png" alt="코코">
+                <span>코코</span>
+            </button>
+        </div>
+
+        <!-- ==================== 고우석 탭 ==================== -->
+        <div id="woosuk-tab" class="tab-content active">
+            <div class="character-card">
+                <div class="character-avatar">
+                    <img src="ko-woosuk-profile.png" alt="고우석">
+                </div>
+                <div class="character-info">
+                    <h2>고우석</h2>
+                    <div class="subtitle">Ko Woo Suk · 코우석</div>
+                    <div class="title">KOS팀 대리 · 2년차</div>
+                    <p class="bio">
+                        "안녕하세요! KOS팀 고우석입니다 👋<br>
+                        KOS 연동부터 문제 해결까지, 뭐든지 도와드릴게요!<br>
+                        어려운 건 쉽게, 복잡한 건 간단하게 설명해드립니다."
+                    </p>
+                    <div class="stats">
+                        <div class="stat">
+                            <div class="label">성격</div>
+                            <div class="value">친절함</div>
+                        </div>
+                        <div class="stat">
+                            <div class="label">특기</div>
+                            <div class="value">쉬운 설명</div>
+                        </div>
+                        <div class="stat">
+                            <div class="label">말투</div>
+                            <div class="value">존댓말</div>
+                        </div>
+                        <div class="stat">
+                            <div class="label">분위기</div>
+                            <div class="value">믿음직 👔</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <h3 class="section-title">🎨 프로필 이미지</h3>
+            <div class="avatars-grid">
+                <div class="avatar-card">
+                    <img src="ko-woosuk-profile.png" alt="고우석 프로필">
+                    <h4>프로필 이미지</h4>
+                    <p>PNG · 슬랙봇 프로필용</p>
+                    <a href="ko-woosuk-profile.png" download class="download-btn">다운로드</a>
+                </div>
+            </div>
+
+            <div class="persona-section">
+                <h3 class="section-title">👤 캐릭터 페르소나</h3>
+                <div class="persona-grid">
+                    <div class="persona-item">
+                        <h5>🎭 성격</h5>
+                        <p>친절하고 도움을 주는 것을 좋아함. 복잡한 기술 내용도 쉽게 풀어서 설명하는 재주가 있어요.</p>
+                    </div>
+                    <div class="persona-item">
+                        <h5>💬 말투</h5>
+                        <p>"~해드릴게요", "~하시면 돼요" 친근한 존댓말. 이모지 적절히 사용 😄</p>
+                    </div>
+                    <div class="persona-item">
+                        <h5>📚 전문 분야</h5>
+                        <p>SDK 연동, 인증/결제, Entitlement, 텔레메트리, Admin Portal</p>
+                    </div>
+                    <div class="persona-item">
+                        <h5>🎯 적합한 상황</h5>
+                        <p>일반적인 기술 지원, 가이드 안내, FAQ 응답</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="messages-section">
+                <h3 class="section-title">💬 대화 예시</h3>
+                <div class="message-sample">
+                    <img src="ko-woosuk-profile.png" class="message-avatar" alt="고우석">
+                    <div class="message-content">
+                        <div class="message-header">
+                            <span class="message-name">고우석</span>
+                            <span class="message-badge">APP</span>
+                            <span class="message-time">오전 10:30</span>
+                        </div>
+                        <div class="message-text">
+                            안녕하세요! KOS팀 고우석입니다 👋<br>
+                            무엇을 도와드릴까요?
+                        </div>
+                    </div>
+                </div>
+                <div class="message-sample">
+                    <img src="ko-woosuk-profile.png" class="message-avatar" alt="고우석">
+                    <div class="message-content">
+                        <div class="message-header">
+                            <span class="message-name">고우석</span>
+                            <span class="message-badge">APP</span>
+                            <span class="message-time">오전 10:32</span>
+                        </div>
+                        <div class="message-text">
+                            SDK 초기화 방법을 알려드릴게요! 🛠️<br><br>
+                            1️⃣ <code>FGPPInitSettings</code> 구조체 생성<br>
+                            2️⃣ <code>Language</code>, <code>Region</code> 설정<br>
+                            3️⃣ <code>Init()</code> 호출하시면 됩니다!
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== 고은 탭 ==================== -->
+        <div id="ko-eun-tab" class="tab-content ko-eun-theme">
+            <div class="character-card">
+                <div class="character-avatar">
+                    <img src="ko-eun-profile.png" alt="고은">
+                </div>
+                <div class="character-info">
+                    <h2>고은</h2>
+                    <div class="subtitle">Ko Eun · 코이운</div>
+                    <div class="title">KOS팀 · 친절한 도우미</div>
+                    <p class="bio">
+                        "안녕하세요, KOS팀 고은입니다 👋<br>
+                        KOS 연동이나 기능에 대해 궁금한 점이 있으시면<br>
+                        편하게 물어봐주세요. 쉽고 정확하게 안내해드릴게요."
+                    </p>
+                    <div class="stats">
+                        <div class="stat">
+                            <div class="label">성격</div>
+                            <div class="value">차분함</div>
+                        </div>
+                        <div class="stat">
+                            <div class="label">특기</div>
+                            <div class="value">정확한 설명</div>
+                        </div>
+                        <div class="stat">
+                            <div class="label">말투</div>
+                            <div class="value">정중함</div>
+                        </div>
+                        <div class="stat">
+                            <div class="label">분위기</div>
+                            <div class="value">전문적 👔</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <h3 class="section-title">🎨 프로필 이미지</h3>
+            <div class="avatars-grid">
+                <div class="avatar-card">
+                    <img src="ko-eun-profile.png" alt="고은 프로필">
+                    <h4>프로필 이미지</h4>
+                    <p>PNG · 슬랙봇 프로필용</p>
+                    <a href="ko-eun-profile.png" download class="download-btn">다운로드</a>
+                </div>
+            </div>
+
+            <div class="persona-section">
+                <h3 class="section-title">👤 캐릭터 페르소나</h3>
+                <div class="persona-grid">
+                    <div class="persona-item">
+                        <h5>🎭 성격</h5>
+                        <p>차분하고 신뢰감 있는 성격. 복잡한 내용도 정리해서 명확하게 전달합니다.</p>
+                    </div>
+                    <div class="persona-item">
+                        <h5>💬 말투</h5>
+                        <p>"~해드리겠습니다", "~하시면 됩니다" 정중한 존댓말. 이모지 적절히 👋😊</p>
+                    </div>
+                    <div class="persona-item">
+                        <h5>📚 전문 분야</h5>
+                        <p>SDK 연동 가이드, 기술 문서 안내, 트러블슈팅</p>
+                    </div>
+                    <div class="persona-item">
+                        <h5>🎯 적합한 상황</h5>
+                        <p>공식적인 채널, 기술 지원, 외부 대응</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="messages-section">
+                <h3 class="section-title">💬 대화 예시</h3>
+                <div class="message-sample">
+                    <img src="ko-eun-profile.png" class="message-avatar" alt="고은">
+                    <div class="message-content">
+                        <div class="message-header">
+                            <span class="message-name">고은</span>
+                            <span class="message-badge" style="background: var(--ko-eun);">APP</span>
+                            <span class="message-time">오전 10:30</span>
+                        </div>
+                        <div class="message-text">
+                            안녕하세요, KOS팀 고은입니다 👋<br>
+                            KOS 연동이나 기능에 대해 궁금한 점이 있으시면 말씀해주세요.
+                        </div>
+                    </div>
+                </div>
+                <div class="message-sample">
+                    <img src="ko-eun-profile.png" class="message-avatar" alt="고은">
+                    <div class="message-content">
+                        <div class="message-header">
+                            <span class="message-name">고은</span>
+                            <span class="message-badge" style="background: var(--ko-eun);">APP</span>
+                            <span class="message-time">오전 10:32</span>
+                        </div>
+                        <div class="message-text">
+                            SDK 초기화 방법을 안내해드리겠습니다.<br><br>
+                            1. <code>FGPPInitSettings</code> 구조체를 생성합니다<br>
+                            2. <code>Language</code>와 <code>Region</code>을 설정합니다<br>
+                            3. <code>Init()</code> 함수를 호출합니다
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== 코코 탭 ==================== -->
+        <div id="koko-tab" class="tab-content koko-theme">
+            <div class="character-card">
+                <div class="character-avatar">
+                    <img src="koko-profile.png" alt="코코">
+                </div>
+                <div class="character-info">
+                    <h2>코코</h2>
+                    <div class="subtitle">Koko · 코코</div>
+                    <div class="title">KOS팀 · 활기찬 도우미</div>
+                    <p class="bio">
+                        "안녕! 나는 코코야 🍊✨<br>
+                        KOS 연동이 어렵다고? 걱정마, 내가 도와줄게!<br>
+                        뭐든지 쉽게 설명해줄 수 있어~ 편하게 물어봐!"
+                    </p>
+                    <div class="stats">
+                        <div class="stat">
+                            <div class="label">성격</div>
+                            <div class="value">활발함</div>
+                        </div>
+                        <div class="stat">
+                            <div class="label">특기</div>
+                            <div class="value">쉬운 설명</div>
+                        </div>
+                        <div class="stat">
+                            <div class="label">말투</div>
+                            <div class="value">친근함</div>
+                        </div>
+                        <div class="stat">
+                            <div class="label">분위기</div>
+                            <div class="value">귀여움 🍊</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <h3 class="section-title">🎨 프로필 이미지</h3>
+            <div class="avatars-grid">
+                <div class="avatar-card">
+                    <img src="koko-profile.png" alt="코코 프로필">
+                    <h4>프로필 이미지</h4>
+                    <p>PNG · 슬랙봇 프로필용</p>
+                    <a href="koko-profile.png" download class="download-btn">다운로드</a>
+                </div>
+            </div>
+
+            <div class="persona-section">
+                <h3 class="section-title">👤 캐릭터 페르소나</h3>
+                <div class="persona-grid">
+                    <div class="persona-item">
+                        <h5>🎭 성격</h5>
+                        <p>밝고 활발한 성격! 어려운 것도 재밌게 설명해줘요. 에너지 넘치는 느낌 ✨</p>
+                    </div>
+                    <div class="persona-item">
+                        <h5>💬 말투</h5>
+                        <p>"~야!", "~해줄게!" 친근한 반말/존댓말. 이모지 많이! 🍊😄✨🎉</p>
+                    </div>
+                    <div class="persona-item">
+                        <h5>📚 전문 분야</h5>
+                        <p>초보자 가이드, FAQ, 빠른 답변, 간단한 질문</p>
+                    </div>
+                    <div class="persona-item">
+                        <h5>🎯 적합한 상황</h5>
+                        <p>팀 내부 채널, 캐주얼한 분위기, 신규 멤버 온보딩</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="messages-section">
+                <h3 class="section-title">💬 대화 예시</h3>
+                <div class="message-sample">
+                    <img src="koko-profile.png" class="message-avatar" alt="코코">
+                    <div class="message-content">
+                        <div class="message-header">
+                            <span class="message-name">코코</span>
+                            <span class="message-badge" style="background: var(--koko);">APP</span>
+                            <span class="message-time">오전 10:30</span>
+                        </div>
+                        <div class="message-text">
+                            안녕! 나는 코코야 🍊✨<br>
+                            KOS 관련해서 궁금한 거 있으면 편하게 물어봐!
+                        </div>
+                    </div>
+                </div>
+                <div class="message-sample">
+                    <img src="koko-profile.png" class="message-avatar" alt="코코">
+                    <div class="message-content">
+                        <div class="message-header">
+                            <span class="message-name">코코</span>
+                            <span class="message-badge" style="background: var(--koko);">APP</span>
+                            <span class="message-time">오전 10:32</span>
+                        </div>
+                        <div class="message-text">
+                            SDK 초기화 방법 알려줄게! 😊<br><br>
+                            1️⃣ <code>FGPPInitSettings</code> 만들고~<br>
+                            2️⃣ 언어랑 지역 설정하고~<br>
+                            3️⃣ <code>Init()</code> 호출하면 끝! 🎉
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== 공통 섹션 ==================== -->
+        
+        <div class="comparison-section">
+            <h3 class="section-title">⚖️ 캐릭터 비교</h3>
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>항목</th>
+                        <th>고우석</th>
+                        <th>고은</th>
+                        <th>코코</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>이름 의미</td>
+                        <td>KO + 우석(뛰어난)</td>
+                        <td>KO + 은(아름다운)</td>
+                        <td>K + O (KOS)</td>
+                    </tr>
+                    <tr>
+                        <td>성별</td>
+                        <td>남성적</td>
+                        <td>중립</td>
+                        <td>중립</td>
+                    </tr>
+                    <tr>
+                        <td>분위기</td>
+                        <td>친절, 믿음직</td>
+                        <td>전문적, 차분</td>
+                        <td>친근함, 귀여움</td>
+                    </tr>
+                    <tr>
+                        <td>말투</td>
+                        <td>친근한 존댓말</td>
+                        <td>정중한 존댓말</td>
+                        <td>친근한 반말</td>
+                    </tr>
+                    <tr>
+                        <td>이모지</td>
+                        <td>적절히 😄👋</td>
+                        <td>적절히 👋😊</td>
+                        <td>많이! 🍊✨😄</td>
+                    </tr>
+                    <tr>
+                        <td>외형</td>
+                        <td>안경, 주황 조끼</td>
+                        <td>안경, 주황 조끼</td>
+                        <td>주황 카디건</td>
+                    </tr>
+                    <tr>
+                        <td>적합한 채널</td>
+                        <td>일반 지원</td>
+                        <td>공식/외부 대응</td>
+                        <td>내부/캐주얼</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="setup-section">
+            <h3 class="section-title">⚙️ 슬랙봇 설정 가이드</h3>
+            <div class="setup-steps">
+                <div class="setup-step">
+                    <div class="step-num">1</div>
+                    <div class="step-content">
+                        <h5>Slack App 생성</h5>
+                        <p><a href="https://api.slack.com/apps" target="_blank">api.slack.com/apps</a>에서 새 앱 생성</p>
+                    </div>
+                </div>
+                <div class="setup-step">
+                    <div class="step-num">2</div>
+                    <div class="step-content">
+                        <h5>봇 정보 설정</h5>
+                        <p>
+                            Display Name: <code>고우석</code> / <code>고은</code> / <code>코코</code><br>
+                            Username: <code>ko-woosuk</code> / <code>ko-eun</code> / <code>koko</code><br>
+                            프로필 이미지를 Bot User Icon으로 업로드
+                        </p>
+                    </div>
+                </div>
+                <div class="setup-step">
+                    <div class="step-num">3</div>
+                    <div class="step-content">
+                        <h5>권한 설정</h5>
+                        <p>OAuth & Permissions에서 Scopes 추가: <code>chat:write</code>, <code>app_mentions:read</code>, <code>im:history</code></p>
+                    </div>
+                </div>
+                <div class="setup-step">
+                    <div class="step-num">4</div>
+                    <div class="step-content">
+                        <h5>워크스페이스에 설치</h5>
+                        <p>Install App → 워크스페이스에 봇 설치 완료!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            document.getElementById(tabName + '-tab').classList.add('active');
+            
+            if (tabName === 'woosuk') {
+                document.querySelector('.tab-btn:nth-child(1)').classList.add('active');
+            } else if (tabName === 'ko-eun') {
+                document.querySelector('.tab-btn.ko-eun-btn').classList.add('active');
+            } else {
+                document.querySelector('.tab-btn.koko-btn').classList.add('active');
+            }
+        }
+    </script>
+</body>
+</html>
